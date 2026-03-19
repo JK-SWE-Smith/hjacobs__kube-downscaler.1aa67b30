@@ -269,7 +269,7 @@ def autoscale_resource(
                 uptime = "forced"
                 downtime = "ignored"
                 is_uptime = True
-            elif upscale_period != "never" or downscale_period != "never":
+            elif upscale_period != "never" and downscale_period != "never":
                 uptime = upscale_period
                 downtime = downscale_period
                 if matches_time_spec(now, uptime) and matches_time_spec(now, downtime):
