@@ -23,7 +23,6 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
 
     @property
     def replicas(self):
-        replicas = self.obj["spec"].get("replicas")
         if replicas is not None:
             return replicas
         else:
