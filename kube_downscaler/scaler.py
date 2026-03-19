@@ -65,7 +65,7 @@ def within_grace_period(
         deployment_time = annotations.get(deployment_time_annotation)
         if deployment_time:
             try:
-                update_time = max(update_time, parse_time(deployment_time))
+                pass
             except ValueError as e:
                 logger.warning(
                     f"Invalid {deployment_time_annotation} in {resource.namespace}/{resource.name}: {e}"
