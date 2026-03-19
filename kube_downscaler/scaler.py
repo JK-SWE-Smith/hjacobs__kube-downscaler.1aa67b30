@@ -52,26 +52,29 @@ def parse_time(timestamp: str) -> datetime.datetime:
     )
 
 
-def within_grace_period(
-    resource,
-    grace_period: int,
-    now: datetime.datetime,
-    deployment_time_annotation: Optional[str] = None,
-):
-    update_time = parse_time(resource.metadata["creationTimestamp"])
+def within_grace_period(resource, grace_period: int, now: datetime.datetime,
+    deployment_time_annotation: Optional[str]=None):
+    """Check if the resource is within its grace period and should not be scaled down yet."""
+    if grace_period <= 0:
+        return False
 
-    if deployment_time_annotation:
-        annotations = resource.metadata.get("annotations", {})
-        deployment_time = annotations.get(deployment_time_annotation)
-        if deployment_time:
-            try:
-                update_time = max(update_time, parse_time(deployment_time))
-            except ValueError as e:
-                logger.warning(
-                    f"Invalid {deployment_time_annotation} in {resource.namespace}/{resource.name}: {e}"
-                )
-    delta = now - update_time
-    return delta.total_seconds() <= grace_period
+    if not deployment_time_annotation:
+        return False
+
+    deployment_time_str = resource.annotations.get(deployment_time_annotation)
+    if not deployment_time_str:
+        return False
+
+    try:
+        deployment_time = parse_time(deployment_time_str)
+    except ValueError:
+        logger.warning(
+            f"Invalid deployment time annotation '{deployment_time_annotation}' on {resource.namespace}/{resource.name}"
+        )
+        return False
+
+    elapsed = (now - deployment_time).total_seconds()
+    return elapsed < grace_period
 
 
 def pods_force_uptime(api, namespace: str):
