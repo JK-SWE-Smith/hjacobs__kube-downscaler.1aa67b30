@@ -33,6 +33,10 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
     def replicas(self, value):
         max_replicas = self.get_autoscaling_max_replicas()
         if max_replicas is not None:
+            # no autoscaling configured
+            # => we can use the replicas property directly
+            self.obj["spec"]["replicas"] = value
+        else:
             if value == max_replicas:
                 # reset to autoscaling
                 if "replicas" in self.obj["spec"]:
@@ -43,7 +47,3 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
             else:
                 # downscale to the given value
                 self.obj["spec"]["replicas"] = value
-        else:
-            # no autoscaling configured
-            # => we can use the replicas property directly
-            self.obj["spec"]["replicas"] = value
