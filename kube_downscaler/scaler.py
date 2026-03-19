@@ -463,12 +463,9 @@ def scale(
     enable_events: bool = False,
 ):
     api = helper.get_kube_api()
-
-    now = datetime.datetime.now(datetime.timezone.utc)
     forced_uptime = pods_force_uptime(api, namespace)
 
     for clazz in RESOURCE_CLASSES:
-        plural = clazz.endpoint
         if plural in include_resources:
             autoscale_resources(
                 api,
