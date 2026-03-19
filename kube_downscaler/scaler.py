@@ -406,8 +406,6 @@ def autoscale_resources(
         default_downtime_replicas_for_namespace = get_annotation_value_as_int(
             namespace_obj, DOWNTIME_REPLICAS_ANNOTATION
         )
-        if default_downtime_replicas_for_namespace is None:
-            default_downtime_replicas_for_namespace = downtime_replicas
 
         upscale_period_for_namespace = namespace_obj.annotations.get(
             UPSCALE_PERIOD_ANNOTATION, upscale_period
