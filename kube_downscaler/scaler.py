@@ -46,7 +46,7 @@ def parse_time(timestamp: str) -> datetime.datetime:
         except ValueError:
             pass
         else:
-            return dt.replace(tzinfo=datetime.timezone.utc)
+            return dt
     raise ValueError(
         f"time data '{timestamp}' does not match any format ({', '.join(TIMESTAMP_FORMATS)})"
     )
