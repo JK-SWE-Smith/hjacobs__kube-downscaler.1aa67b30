@@ -447,44 +447,38 @@ def autoscale_resources(
             )
 
 
-def scale(
-    namespace: str,
-    upscale_period: str,
-    downscale_period: str,
-    default_uptime: str,
-    default_downtime: str,
-    include_resources: FrozenSet[str],
-    exclude_namespaces: FrozenSet[Pattern],
-    exclude_deployments: FrozenSet[str],
-    dry_run: bool,
-    grace_period: int,
-    downtime_replicas: int = 0,
-    deployment_time_annotation: Optional[str] = None,
-    enable_events: bool = False,
-):
-    api = helper.get_kube_api()
-
+def scale(namespace: str, upscale_period: str, downscale_period: str,
+    default_uptime: str, default_downtime: str, include_resources:
+    FrozenSet[str], exclude_namespaces: FrozenSet[Pattern],
+    exclude_deployments: FrozenSet[str], dry_run: bool, grace_period: int,
+    downtime_replicas: int=0, deployment_time_annotation: Optional[str]=
+    None, enable_events: bool=False):
+    api = pykube.HTTPClient(pykube.KubeConfig.from_env())
     now = datetime.datetime.now(datetime.timezone.utc)
-    forced_uptime = pods_force_uptime(api, namespace)
 
-    for clazz in RESOURCE_CLASSES:
-        plural = clazz.endpoint
-        if plural in include_resources:
-            autoscale_resources(
-                api,
-                clazz,
-                namespace,
-                exclude_namespaces,
-                exclude_deployments,
-                upscale_period,
-                downscale_period,
-                default_uptime,
-                default_downtime,
-                forced_uptime,
-                dry_run,
-                now,
-                grace_period,
-                downtime_replicas,
-                deployment_time_annotation,
-                enable_events,
-            )
+    forced_uptime = False
+    if namespace:
+        forced_uptime = pods_force_uptime(api, namespace)
+
+    for kind in RESOURCE_CLASSES:
+        if include_resources and kind.endpoint not in include_resources:
+            continue
+
+        autoscale_resources(
+            api,
+            kind,
+            namespace,
+            exclude_namespaces,
+            exclude_deployments,
+            upscale_period,
+            downscale_period,
+            default_uptime,
+            default_downtime,
+            forced_uptime,
+            dry_run,
+            now,
+            grace_period,
+            downtime_replicas,
+            deployment_time_annotation,
+            enable_events,
+        )
