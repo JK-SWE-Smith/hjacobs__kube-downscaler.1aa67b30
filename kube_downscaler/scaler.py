@@ -466,25 +466,3 @@ def scale(
 
     now = datetime.datetime.now(datetime.timezone.utc)
     forced_uptime = pods_force_uptime(api, namespace)
-
-    for clazz in RESOURCE_CLASSES:
-        plural = clazz.endpoint
-        if plural in include_resources:
-            autoscale_resources(
-                api,
-                clazz,
-                namespace,
-                exclude_namespaces,
-                exclude_deployments,
-                upscale_period,
-                downscale_period,
-                default_uptime,
-                default_downtime,
-                forced_uptime,
-                dry_run,
-                now,
-                grace_period,
-                downtime_replicas,
-                deployment_time_annotation,
-                enable_events,
-            )
