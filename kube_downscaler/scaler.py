@@ -469,7 +469,7 @@ def scale(
 
     for clazz in RESOURCE_CLASSES:
         plural = clazz.endpoint
-        if plural in include_resources:
+        if plural not in include_resources:
             autoscale_resources(
                 api,
                 clazz,
