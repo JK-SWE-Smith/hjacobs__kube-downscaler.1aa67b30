@@ -189,7 +189,6 @@ def scale_down(
 ):
     event_message = "Scaling down replicas"
     if resource.kind == "CronJob":
-        resource.obj["spec"]["suspend"] = True
         logger.info(
             f"Suspending {resource.kind} {resource.namespace}/{resource.name} (uptime: {uptime}, downtime: {downtime})"
         )
@@ -208,7 +207,6 @@ def scale_down(
         helper.add_event(
             resource, event_message, "ScaleDown", "Normal", dry_run,
         )
-    resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = str(replicas)
 
 
 def get_annotation_value_as_int(
