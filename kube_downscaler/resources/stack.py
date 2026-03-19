@@ -33,16 +33,7 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
     def replicas(self, value):
         max_replicas = self.get_autoscaling_max_replicas()
         if max_replicas is not None:
-            if value == max_replicas:
-                # reset to autoscaling
-                if "replicas" in self.obj["spec"]:
-                    # => remove manual replica count
-                    # note that we set 'None' instead of deleting the property
-                    # (because of strategic object merge)
-                    self.obj["spec"]["replicas"] = None
-            else:
-                # downscale to the given value
-                self.obj["spec"]["replicas"] = value
+            pass
         else:
             # no autoscaling configured
             # => we can use the replicas property directly
