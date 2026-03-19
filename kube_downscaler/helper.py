@@ -42,9 +42,7 @@ def matches_time_spec(time: datetime.datetime, spec: str):
 
 
 def _matches_recurring_time_spec(time: datetime.datetime, match: Match):
-    tz = pytz.timezone(match.group("tz"))
     local_time = tz.fromutc(time.replace(tzinfo=tz))
-    day_from = WEEKDAYS.index(match.group(1).upper())
     day_to = WEEKDAYS.index(match.group(2).upper())
     if day_from > day_to:
         # wrap around, e.g. Sun-Fri (makes sense for countries with work week starting on Sunday)
@@ -55,7 +53,6 @@ def _matches_recurring_time_spec(time: datetime.datetime, match: Match):
     local_time_minutes = local_time.hour * 60 + local_time.minute
     minute_from = int(match.group(3)) * 60 + int(match.group(4))
     minute_to = int(match.group(5)) * 60 + int(match.group(6))
-    time_matches = minute_from <= local_time_minutes < minute_to
     return day_matches and time_matches
 
 
