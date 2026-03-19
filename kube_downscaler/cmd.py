@@ -7,12 +7,15 @@ VALID_RESOURCES = frozenset(
 
 
 def check_include_resources(value):
-    resources = frozenset(value.split(","))
-    if not resources <= VALID_RESOURCES:
+    """Validate and parse the include-resources argument."""
+    resources = [r.strip() for r in value.split(",")]
+    invalid_resources = set(resources) - VALID_RESOURCES
+    if invalid_resources:
         raise argparse.ArgumentTypeError(
-            f"--include-resources argument should contain a subset of [{', '.join(sorted(VALID_RESOURCES))}]"
+            f"Invalid resources: {', '.join(sorted(invalid_resources))}. "
+            f"Valid options are: {', '.join(sorted(VALID_RESOURCES))}"
         )
-    return value
+    return resources
 
 
 def get_parser():
