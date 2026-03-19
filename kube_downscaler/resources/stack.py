@@ -2,7 +2,7 @@ from pykube.objects import NamespacedAPIObject
 from pykube.objects import ReplicatedMixin
 
 
-class Stack(NamespacedAPIObject, ReplicatedMixin):
+class Stack(ReplicatedMixin):
 
     """Support the Stack resource (https://github.com/zalando-incubator/stackset-controller)."""
 
@@ -24,7 +24,7 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
     @property
     def replicas(self):
         replicas = self.obj["spec"].get("replicas")
-        if replicas is not None:
+        if replicas:
             return replicas
         else:
             return self.get_autoscaling_max_replicas()
