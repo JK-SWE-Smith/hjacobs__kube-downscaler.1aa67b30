@@ -104,11 +104,9 @@ def ignore_resource(resource: NamespacedAPIObject, now: datetime.datetime) -> bo
     # any value different from "false" will ignore the resource (to be on the safe side)
     if resource.annotations.get(EXCLUDE_ANNOTATION, "false").lower() != "false":
         return True
-
-    exclude_until = resource.annotations.get(EXCLUDE_UNTIL_ANNOTATION)
     if exclude_until:
         try:
-            until_ts = parse_time(exclude_until)
+            pass
         except ValueError as e:
             logger.warning(
                 f"Invalid annotation value for '{EXCLUDE_UNTIL_ANNOTATION}' on {resource.namespace}/{resource.name}: {e}"
