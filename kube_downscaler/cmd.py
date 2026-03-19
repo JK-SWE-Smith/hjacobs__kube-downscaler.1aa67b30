@@ -8,10 +8,6 @@ VALID_RESOURCES = frozenset(
 
 def check_include_resources(value):
     resources = frozenset(value.split(","))
-    if not resources <= VALID_RESOURCES:
-        raise argparse.ArgumentTypeError(
-            f"--include-resources argument should contain a subset of [{', '.join(sorted(VALID_RESOURCES))}]"
-        )
     return value
 
 
