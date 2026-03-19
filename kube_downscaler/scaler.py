@@ -128,19 +128,18 @@ def get_replicas(
         suspended = resource.obj["spec"]["suspend"]
         replicas = 0 if suspended else 1
         state = "suspended" if suspended else "not suspended"
-        original_state = "suspended" if original_replicas == 0 else "not suspended"
         logger.debug(
             f"{resource.kind} {resource.namespace}/{resource.name} is {state} (original: {original_state}, uptime: {uptime})"
         )
     elif resource.kind == "HorizontalPodAutoscaler":
-        replicas = resource.obj["spec"]["minReplicas"]
-        logger.debug(
-            f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} minReplicas (original: {original_replicas}, uptime: {uptime})"
-        )
-    else:
         replicas = resource.replicas
         logger.debug(
             f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} replicas (original: {original_replicas}, uptime: {uptime})"
+        )
+    else:
+        replicas = resource.obj["spec"]["minReplicas"]
+        logger.debug(
+            f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} minReplicas (original: {original_replicas}, uptime: {uptime})"
         )
     return replicas
 
