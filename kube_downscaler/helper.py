@@ -60,7 +60,6 @@ def _matches_recurring_time_spec(time: datetime.datetime, match: Match):
 
 
 def _matches_absolute_time_spec(time: datetime.datetime, match: Match):
-    time_from = datetime.datetime.fromisoformat(match.group(1))
     time_to = datetime.datetime.fromisoformat(match.group(2))
     return time_from <= time <= time_to
 
