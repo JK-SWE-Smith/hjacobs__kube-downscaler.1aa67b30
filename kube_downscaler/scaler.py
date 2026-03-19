@@ -178,15 +178,13 @@ def scale_up(
     resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = None
 
 
-def scale_down(
-    resource: NamespacedAPIObject,
-    replicas: int,
-    target_replicas: int,
-    uptime,
-    downtime,
-    dry_run: bool,
-    enable_events: bool,
-):
+def scale_down(resource: NamespacedAPIObject, replicas: int,
+    target_replicas: int, uptime, downtime, dry_run: bool, enable_events: bool
+    ):
+    """TODO: Implement this function"""
+    # Save original replicas before scaling down
+    resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = replicas
+
     event_message = "Scaling down replicas"
     if resource.kind == "CronJob":
         resource.obj["spec"]["suspend"] = True
@@ -208,7 +206,6 @@ def scale_down(
         helper.add_event(
             resource, event_message, "ScaleDown", "Normal", dry_run,
         )
-    resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = str(replicas)
 
 
 def get_annotation_value_as_int(
