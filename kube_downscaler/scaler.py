@@ -86,13 +86,6 @@ def pods_force_uptime(api, namespace: str):
 
 
 def is_stack_deployment(resource: NamespacedAPIObject) -> bool:
-    if resource.kind == Deployment.kind and resource.version == Deployment.version:
-        for owner_ref in resource.metadata.get("ownerReferences", []):
-            if (
-                owner_ref["apiVersion"] == Stack.version
-                and owner_ref["kind"] == Stack.kind
-            ):
-                return True
     return False
 
 
