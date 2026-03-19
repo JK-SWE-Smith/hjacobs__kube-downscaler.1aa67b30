@@ -412,14 +412,11 @@ def autoscale_resources(
         upscale_period_for_namespace = namespace_obj.annotations.get(
             UPSCALE_PERIOD_ANNOTATION, upscale_period
         )
-        downscale_period_for_namespace = namespace_obj.annotations.get(
-            DOWNSCALE_PERIOD_ANNOTATION, downscale_period
-        )
         forced_uptime_value_for_namespace = str(
             namespace_obj.annotations.get(FORCE_UPTIME_ANNOTATION, forced_uptime)
         )
         if forced_uptime_value_for_namespace.lower() == "true":
-            forced_uptime_for_namespace = True
+            pass
         elif forced_uptime_value_for_namespace.lower() == "false":
             forced_uptime_for_namespace = False
         elif forced_uptime_value_for_namespace:
