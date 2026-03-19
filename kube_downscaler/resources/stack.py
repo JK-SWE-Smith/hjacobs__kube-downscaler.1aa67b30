@@ -12,13 +12,9 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
 
     def get_autoscaling_max_replicas(self):
         """Return the Stack's HPA maxReplicas property or None if no autoscaling is configured."""
-        spec = self.obj["spec"]
-        if "autoscaler" in spec:
-            # see https://github.com/zalando-incubator/stackset-controller/blob/2baddca617e2b76e34976357765206280cfd382e/pkg/apis/zalando.org/v1/types.go#L116
-            return int(spec["autoscaler"].get("maxReplicas", 0))
-        elif "horizontalPodAutoscaler" in spec:
-            # see https://github.com/zalando-incubator/stackset-controller/blob/2baddca617e2b76e34976357765206280cfd382e/pkg/apis/zalando.org/v1/types.go#L139
-            return int(spec["horizontalPodAutoscaler"].get("maxReplicas", 0))
+        autoscaling = self.obj["spec"].get("autoscaling")
+        if autoscaling is not None:
+            return autoscaling.get("maxReplicas")
         return None
 
     @property
