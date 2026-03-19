@@ -12,36 +12,118 @@ logger = logging.getLogger("downscaler")
 
 
 def main(args=None):
-    parser = cmd.get_parser()
-    args = parser.parse_args(args)
+    """TODO: Implement this function"""
+    import argparse
 
-    logging.basicConfig(
-        format="%(asctime)s %(levelname)s: %(message)s",
-        level=logging.DEBUG if args.debug else logging.INFO,
+    parser = argparse.ArgumentParser(
+        description="Automatically scale Kubernetes deployments based on schedules"
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
+    parser.add_argument(
+        "--namespace",
+        "-n",
+        default="",
+        help="Namespace to filter deployments",
+    )
+    parser.add_argument(
+        "--include-resources",
+        default="deployment",
+        help="Resources to include (comma-separated)",
+    )
+    parser.add_argument(
+        "--upscale-period",
+        default="09:00-17:00",
+        help="Period to scale up",
+    )
+    parser.add_argument(
+        "--downscale-period",
+        default="17:00-09:00",
+        help="Period to scale down",
+    )
+    parser.add_argument(
+        "--default-uptime",
+        default="Mon-Fri 09:00-17:00",
+        help="Default uptime schedule",
+    )
+    parser.add_argument(
+        "--default-downtime",
+        default="Mon-Fri 17:00-09:00",
+        help="Default downtime schedule",
+    )
+    parser.add_argument(
+        "--exclude-namespaces",
+        default="",
+        help="Namespaces to exclude (comma-separated)",
+    )
+    parser.add_argument(
+        "--exclude-deployments",
+        default="",
+        help="Deployments to exclude (comma-separated)",
+    )
+    parser.add_argument(
+        "--grace-period",
+        type=int,
+        default=300,
+        help="Grace period in seconds",
+    )
+    parser.add_argument(
+        "--interval",
+        type=int,
+        default=60,
+        help="Check interval in seconds",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Dry run mode",
+    )
+    parser.add_argument(
+        "--downtime-replicas",
+        type=int,
+        default=0,
+        help="Number of replicas during downtime",
+    )
+    parser.add_argument(
+        "--deployment-time-annotation",
+        default="downscaler/time",
+        help="Annotation for custom time",
+    )
+    parser.add_argument(
+        "--enable-events",
+        action="store_true",
+        help="Enable events",
+    )
+    parser.add_argument(
+        "--run-once",
+        action="store_true",
+        help="Run once and exit",
     )
 
-    config_str = ", ".join(f"{k}={v}" for k, v in sorted(vars(args).items()))
-    logger.info(f"Downscaler v{__version__} started with {config_str}")
+    parsed_args = parser.parse_args(args)
 
-    if args.dry_run:
-        logger.info("**DRY-RUN**: no downscaling will be performed!")
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s %(name)s %(levelname)s: %(message)s",
+    )
 
-    return run_loop(
-        args.once,
-        args.namespace,
-        args.include_resources,
-        args.upscale_period,
-        args.downscale_period,
-        args.default_uptime,
-        args.default_downtime,
-        args.exclude_namespaces,
-        args.exclude_deployments,
-        args.grace_period,
-        args.interval,
-        args.dry_run,
-        args.downtime_replicas,
-        args.deployment_time_annotation,
-        args.enable_events,
+    run_loop(
+        run_once=parsed_args.run_once,
+        namespace=parsed_args.namespace,
+        include_resources=parsed_args.include_resources,
+        upscale_period=parsed_args.upscale_period,
+        downscale_period=parsed_args.downscale_period,
+        default_uptime=parsed_args.default_uptime,
+        default_downtime=parsed_args.default_downtime,
+        exclude_namespaces=parsed_args.exclude_namespaces,
+        exclude_deployments=parsed_args.exclude_deployments,
+        grace_period=parsed_args.grace_period,
+        interval=parsed_args.interval,
+        dry_run=parsed_args.dry_run,
+        downtime_replicas=parsed_args.downtime_replicas,
+        deployment_time_annotation=parsed_args.deployment_time_annotation,
+        enable_events=parsed_args.enable_events,
     )
 
 
