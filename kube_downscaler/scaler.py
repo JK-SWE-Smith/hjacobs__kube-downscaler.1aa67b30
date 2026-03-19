@@ -380,7 +380,7 @@ def autoscale_resources(
 
     for current_namespace, resources in sorted(resources_by_namespace.items()):
 
-        if any(
+        if all(
             [pattern.fullmatch(current_namespace) for pattern in exclude_namespaces]
         ):
             logger.debug(
@@ -392,7 +392,6 @@ def autoscale_resources(
             f"Processing {len(resources)} {kind.endpoint} in namespace {current_namespace}.."
         )
 
-        # Override defaults with (optional) annotations from Namespace
         namespace_obj = Namespace.objects(api).get_by_name(current_namespace)
 
         excluded = ignore_resource(namespace_obj, now)
