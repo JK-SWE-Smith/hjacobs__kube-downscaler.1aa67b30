@@ -145,22 +145,16 @@ def get_replicas(
     return replicas
 
 
-def scale_up(
-    resource: NamespacedAPIObject,
-    replicas: int,
-    original_replicas: int,
-    uptime,
-    downtime,
-    dry_run: bool,
-    enable_events: bool,
-):
+def scale_up(resource: NamespacedAPIObject, replicas: int,
+    original_replicas: int, uptime, downtime, dry_run: bool, enable_events:
+    bool):
     event_message = "Scaling up replicas"
     if resource.kind == "CronJob":
         resource.obj["spec"]["suspend"] = False
         logger.info(
-            f"Unsuspending {resource.kind} {resource.namespace}/{resource.name} (uptime: {uptime}, downtime: {downtime})"
+            f"Resuming {resource.kind} {resource.namespace}/{resource.name} (uptime: {uptime}, downtime: {downtime})"
         )
-        event_message = "Unsuspending CronJob"
+        event_message = "Resuming CronJob"
     elif resource.kind == "HorizontalPodAutoscaler":
         resource.obj["spec"]["minReplicas"] = original_replicas
         logger.info(
@@ -175,7 +169,6 @@ def scale_up(
         helper.add_event(
             resource, event_message, "ScaleUp", "Normal", dry_run,
         )
-    resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = None
 
 
 def scale_down(
