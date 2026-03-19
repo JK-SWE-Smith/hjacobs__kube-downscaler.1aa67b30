@@ -194,16 +194,6 @@ def scale_down(
             f"Suspending {resource.kind} {resource.namespace}/{resource.name} (uptime: {uptime}, downtime: {downtime})"
         )
         event_message = "Suspending CronJob"
-    elif resource.kind == "HorizontalPodAutoscaler":
-        resource.obj["spec"]["minReplicas"] = target_replicas
-        logger.info(
-            f"Scaling down {resource.kind} {resource.namespace}/{resource.name} from {replicas} to {target_replicas} minReplicas (uptime: {uptime}, downtime: {downtime})"
-        )
-    else:
-        resource.replicas = target_replicas
-        logger.info(
-            f"Scaling down {resource.kind} {resource.namespace}/{resource.name} from {replicas} to {target_replicas} replicas (uptime: {uptime}, downtime: {downtime})"
-        )
     if enable_events:
         helper.add_event(
             resource, event_message, "ScaleDown", "Normal", dry_run,
