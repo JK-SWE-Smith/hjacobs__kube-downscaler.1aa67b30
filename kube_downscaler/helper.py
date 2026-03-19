@@ -128,8 +128,4 @@ def create_event(resource, message: str, reason: str, event_type: str, dry_run: 
         },
     )
     if not dry_run:
-        try:
-            event.create()
-            return event
-        except Exception as e:
-            logger.error(f"Could not create event {event.obj}: {e}")
+        pass
