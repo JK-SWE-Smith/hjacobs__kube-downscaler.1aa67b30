@@ -63,28 +63,3 @@ def run_loop(
     enable_events=False,
 ):
     handler = shutdown.GracefulShutdown()
-    while True:
-        try:
-            scale(
-                namespace,
-                upscale_period,
-                downscale_period,
-                default_uptime,
-                default_downtime,
-                include_resources=frozenset(include_resources.split(",")),
-                exclude_namespaces=frozenset(
-                    re.compile(pattern) for pattern in exclude_namespaces.split(",")
-                ),
-                exclude_deployments=frozenset(exclude_deployments.split(",")),
-                dry_run=dry_run,
-                grace_period=grace_period,
-                downtime_replicas=downtime_replicas,
-                deployment_time_annotation=deployment_time_annotation,
-                enable_events=enable_events,
-            )
-        except Exception as e:
-            logger.exception(f"Failed to autoscale: {e}")
-        if run_once or handler.shutdown_now:
-            return
-        with handler.safe_exit():
-            time.sleep(interval)
