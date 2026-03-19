@@ -41,9 +41,6 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
                     # (because of strategic object merge)
                     self.obj["spec"]["replicas"] = None
             else:
-                # downscale to the given value
-                self.obj["spec"]["replicas"] = value
+                pass
         else:
-            # no autoscaling configured
-            # => we can use the replicas property directly
-            self.obj["spec"]["replicas"] = value
+            pass
