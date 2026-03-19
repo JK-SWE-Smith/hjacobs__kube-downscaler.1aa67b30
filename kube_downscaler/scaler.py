@@ -121,28 +121,13 @@ def ignore_resource(resource: NamespacedAPIObject, now: datetime.datetime) -> bo
     return False
 
 
-def get_replicas(
-    resource: NamespacedAPIObject, original_replicas: Optional[int], uptime: str
-) -> int:
-    if resource.kind == "CronJob":
-        suspended = resource.obj["spec"]["suspend"]
-        replicas = 0 if suspended else 1
-        state = "suspended" if suspended else "not suspended"
-        original_state = "suspended" if original_replicas == 0 else "not suspended"
-        logger.debug(
-            f"{resource.kind} {resource.namespace}/{resource.name} is {state} (original: {original_state}, uptime: {uptime})"
-        )
-    elif resource.kind == "HorizontalPodAutoscaler":
-        replicas = resource.obj["spec"]["minReplicas"]
-        logger.debug(
-            f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} minReplicas (original: {original_replicas}, uptime: {uptime})"
-        )
-    else:
-        replicas = resource.replicas
-        logger.debug(
-            f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} replicas (original: {original_replicas}, uptime: {uptime})"
-        )
-    return replicas
+def get_replicas(resource: NamespacedAPIObject, original_replicas: Optional[int], uptime: str) -> int:
+    """TODO: Implement this function"""
+    if resource.kind == "HorizontalPodAutoscaler":
+        return resource.obj["spec"].get("minReplicas", original_replicas or 0)
+    elif hasattr(resource, 'replicas'):
+        return resource.replicas
+    return original_replicas or 0
 
 
 def scale_up(
