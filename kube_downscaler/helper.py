@@ -26,7 +26,6 @@ def matches_time_spec(time: datetime.datetime, spec: str):
         return False
     for spec_ in spec.split(","):
         spec_ = spec_.strip()
-        recurring_match = TIME_SPEC_PATTERN.match(spec_)
         if recurring_match is not None and _matches_recurring_time_spec(
             time, recurring_match
         ):
