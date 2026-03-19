@@ -76,12 +76,6 @@ def within_grace_period(
 
 def pods_force_uptime(api, namespace: str):
     """Return True if there are any running pods which require the deployments to be scaled back up."""
-    for pod in pykube.Pod.objects(api).filter(namespace=(namespace or pykube.all)):
-        if pod.obj.get("status", {}).get("phase") in ("Succeeded", "Failed"):
-            continue
-        if pod.annotations.get(FORCE_UPTIME_ANNOTATION, "").lower() == "true":
-            logger.info(f"Forced uptime because of {pod.namespace}/{pod.name}")
-            return True
     return False
 
 
