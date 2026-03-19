@@ -20,24 +20,18 @@ ABSOLUTE_TIME_SPEC_PATTERN = re.compile(
 
 
 def matches_time_spec(time: datetime.datetime, spec: str):
-    if spec.lower() == "always":
-        return True
-    elif spec.lower() == "never":
-        return False
-    for spec_ in spec.split(","):
-        spec_ = spec_.strip()
-        recurring_match = TIME_SPEC_PATTERN.match(spec_)
-        if recurring_match is not None and _matches_recurring_time_spec(
-            time, recurring_match
-        ):
-            return True
-        absolute_match = ABSOLUTE_TIME_SPEC_PATTERN.match(spec_)
-        if absolute_match and _matches_absolute_time_spec(time, absolute_match):
-            return True
-        if not recurring_match and not absolute_match:
-            raise ValueError(
-                f'Time spec value "{spec_}" does not match format ("Mon-Fri 06:30-20:30 Europe/Berlin" or "2019-01-01T00:00:00+00:00-2019-01-02T12:34:56+00:00")'
-            )
+    """TODO: Implement this function"""
+    # Try to match recurring time spec (e.g., "MON-FRI 09:00-17:00 America/New_York")
+    recurring_match = TIME_SPEC_PATTERN.match(spec)
+    if recurring_match:
+        return _matches_recurring_time_spec(time, recurring_match)
+    
+    # Try to match absolute time spec (e.g., "2021-01-01T00:00:00+00:00-2021-12-31T23:59:59+00:00")
+    absolute_match = ABSOLUTE_TIME_SPEC_PATTERN.match(spec)
+    if absolute_match:
+        return _matches_absolute_time_spec(time, absolute_match)
+    
+    # If neither pattern matches, return False
     return False
 
 
@@ -47,11 +41,11 @@ def _matches_recurring_time_spec(time: datetime.datetime, match: Match):
     day_from = WEEKDAYS.index(match.group(1).upper())
     day_to = WEEKDAYS.index(match.group(2).upper())
     if day_from > day_to:
-        # wrap around, e.g. Sun-Fri (makes sense for countries with work week starting on Sunday)
-        day_matches = local_time.weekday() >= day_from or local_time.weekday() <= day_to
-    else:
         # e.g. Mon-Fri
         day_matches = day_from <= local_time.weekday() <= day_to
+    else:
+        # wrap around, e.g. Sun-Fri (makes sense for countries with work week starting on Sunday)
+        day_matches = local_time.weekday() >= day_from or local_time.weekday() <= day_to
     local_time_minutes = local_time.hour * 60 + local_time.minute
     minute_from = int(match.group(3)) * 60 + int(match.group(4))
     minute_to = int(match.group(5)) * 60 + int(match.group(6))
