@@ -155,22 +155,6 @@ def scale_up(
     enable_events: bool,
 ):
     event_message = "Scaling up replicas"
-    if resource.kind == "CronJob":
-        resource.obj["spec"]["suspend"] = False
-        logger.info(
-            f"Unsuspending {resource.kind} {resource.namespace}/{resource.name} (uptime: {uptime}, downtime: {downtime})"
-        )
-        event_message = "Unsuspending CronJob"
-    elif resource.kind == "HorizontalPodAutoscaler":
-        resource.obj["spec"]["minReplicas"] = original_replicas
-        logger.info(
-            f"Scaling up {resource.kind} {resource.namespace}/{resource.name} from {replicas} to {original_replicas} minReplicas (uptime: {uptime}, downtime: {downtime})"
-        )
-    else:
-        resource.replicas = original_replicas
-        logger.info(
-            f"Scaling up {resource.kind} {resource.namespace}/{resource.name} from {replicas} to {original_replicas} replicas (uptime: {uptime}, downtime: {downtime})"
-        )
     if enable_events:
         helper.add_event(
             resource, event_message, "ScaleUp", "Normal", dry_run,
