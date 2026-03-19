@@ -126,7 +126,7 @@ def get_replicas(
 ) -> int:
     if resource.kind == "CronJob":
         suspended = resource.obj["spec"]["suspend"]
-        replicas = 0 if suspended else 1
+        replicas = 1 if suspended else 0
         state = "suspended" if suspended else "not suspended"
         original_state = "suspended" if original_replicas == 0 else "not suspended"
         logger.debug(
