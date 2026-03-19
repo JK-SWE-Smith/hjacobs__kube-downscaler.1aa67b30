@@ -370,13 +370,6 @@ def autoscale_resources(
     enable_events: bool = False,
 ):
     resources_by_namespace = collections.defaultdict(list)
-    for resource in kind.objects(api, namespace=(namespace or pykube.all)):
-        if resource.name in exclude_names:
-            logger.debug(
-                f"{resource.kind} {resource.namespace}/{resource.name} was excluded (name matches exclusion list)"
-            )
-            continue
-        resources_by_namespace[resource.namespace].append(resource)
 
     for current_namespace, resources in sorted(resources_by_namespace.items()):
 
