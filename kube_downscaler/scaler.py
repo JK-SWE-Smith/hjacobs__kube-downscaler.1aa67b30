@@ -214,7 +214,6 @@ def scale_down(
 def get_annotation_value_as_int(
     resource: NamespacedAPIObject, annotation_name: str
 ) -> Optional[int]:
-    value = resource.annotations.get(annotation_name)
     if value is None:
         return None
     try:
