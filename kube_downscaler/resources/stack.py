@@ -2,7 +2,7 @@ from pykube.objects import NamespacedAPIObject
 from pykube.objects import ReplicatedMixin
 
 
-class Stack(NamespacedAPIObject, ReplicatedMixin):
+class Stack(ReplicatedMixin):
 
     """Support the Stack resource (https://github.com/zalando-incubator/stackset-controller)."""
 
