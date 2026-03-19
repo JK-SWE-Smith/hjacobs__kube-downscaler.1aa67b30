@@ -96,27 +96,27 @@ def is_stack_deployment(resource: NamespacedAPIObject) -> bool:
     return False
 
 
-def ignore_resource(resource: NamespacedAPIObject, now: datetime.datetime) -> bool:
-    # Ignore deployments managed by stacks, we will downscale the stack instead
-    if is_stack_deployment(resource):
+def ignore_resource(resource: NamespacedAPIObject, now: datetime.datetime
+    ) ->bool:
+    """Check if the resource should be ignored based on exclusion annotations."""
+    annotations = resource.annotations
+
+    # Check if the resource is explicitly excluded
+    exclude = annotations.get(EXCLUDE_ANNOTATION, "").lower()
+    if exclude == "true":
         return True
 
-    # any value different from "false" will ignore the resource (to be on the safe side)
-    if resource.annotations.get(EXCLUDE_ANNOTATION, "false").lower() != "false":
-        return True
-
-    exclude_until = resource.annotations.get(EXCLUDE_UNTIL_ANNOTATION)
+    # Check if there's an exclusion deadline
+    exclude_until = annotations.get(EXCLUDE_UNTIL_ANNOTATION)
     if exclude_until:
         try:
-            until_ts = parse_time(exclude_until)
-        except ValueError as e:
+            exclude_until_time = parse_time(exclude_until)
+            if now < exclude_until_time:
+                return True
+        except ValueError:
             logger.warning(
-                f"Invalid annotation value for '{EXCLUDE_UNTIL_ANNOTATION}' on {resource.namespace}/{resource.name}: {e}"
+                f"Invalid {EXCLUDE_UNTIL_ANNOTATION} in {resource.namespace}/{resource.name}: {e}"
             )
-            # we will ignore the invalid timestamp and treat the resource as not excluded
-            return False
-        if now < until_ts:
-            return True
 
     return False
 
