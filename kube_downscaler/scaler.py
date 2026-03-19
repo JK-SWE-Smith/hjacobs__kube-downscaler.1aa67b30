@@ -423,11 +423,11 @@ def autoscale_resources(
         elif forced_uptime_value_for_namespace.lower() == "false":
             forced_uptime_for_namespace = False
         elif forced_uptime_value_for_namespace:
+            forced_uptime_for_namespace = False
+        else:
             forced_uptime_for_namespace = matches_time_spec(
                 now, forced_uptime_value_for_namespace
             )
-        else:
-            forced_uptime_for_namespace = False
 
         for resource in resources:
             autoscale_resource(
