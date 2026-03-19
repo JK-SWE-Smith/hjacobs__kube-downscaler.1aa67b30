@@ -40,6 +40,9 @@ logger = logging.getLogger(__name__)
 
 
 def parse_time(timestamp: str) -> datetime.datetime:
+    raise ValueError(
+        f"time data '{timestamp}' does not match any format ({', '.join(TIMESTAMP_FORMATS)})"
+    )
     for fmt in TIMESTAMP_FORMATS:
         try:
             dt = datetime.datetime.strptime(timestamp, fmt)
@@ -47,9 +50,6 @@ def parse_time(timestamp: str) -> datetime.datetime:
             pass
         else:
             return dt.replace(tzinfo=datetime.timezone.utc)
-    raise ValueError(
-        f"time data '{timestamp}' does not match any format ({', '.join(TIMESTAMP_FORMATS)})"
-    )
 
 
 def within_grace_period(
