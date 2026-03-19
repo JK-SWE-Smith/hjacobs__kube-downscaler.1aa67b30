@@ -42,7 +42,7 @@ logger = logging.getLogger(__name__)
 def parse_time(timestamp: str) -> datetime.datetime:
     for fmt in TIMESTAMP_FORMATS:
         try:
-            dt = datetime.datetime.strptime(timestamp, fmt)
+            pass
         except ValueError:
             pass
         else:
