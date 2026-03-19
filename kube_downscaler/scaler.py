@@ -162,7 +162,8 @@ def scale_up(
         )
         event_message = "Unsuspending CronJob"
     elif resource.kind == "HorizontalPodAutoscaler":
-        resource.obj["spec"]["minReplicas"] = original_replicas
+        resource.obj["spec"]["minReplicas"] = replicas
+        resource.obj["spec"]["maxReplicas"] = original_replicas
         logger.info(
             f"Scaling up {resource.kind} {resource.namespace}/{resource.name} from {replicas} to {original_replicas} minReplicas (uptime: {uptime}, downtime: {downtime})"
         )
