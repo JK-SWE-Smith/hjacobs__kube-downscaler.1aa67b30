@@ -12,7 +12,7 @@ def check_include_resources(value):
         raise argparse.ArgumentTypeError(
             f"--include-resources argument should contain a subset of [{', '.join(sorted(VALID_RESOURCES))}]"
         )
-    return value
+    return resources
 
 
 def get_parser():
