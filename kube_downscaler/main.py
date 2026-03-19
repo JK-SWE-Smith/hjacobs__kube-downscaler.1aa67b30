@@ -62,11 +62,10 @@ def run_loop(
     deployment_time_annotation=None,
     enable_events=False,
 ):
-    handler = shutdown.GracefulShutdown()
     while True:
         try:
             scale(
-                namespace,
+                frozenset(namespace.split(",")),
                 upscale_period,
                 downscale_period,
                 default_uptime,
@@ -88,3 +87,4 @@ def run_loop(
             return
         with handler.safe_exit():
             time.sleep(interval)
+    handler = shutdown.GracefulShutdown()
