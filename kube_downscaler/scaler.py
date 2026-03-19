@@ -277,10 +277,6 @@ def autoscale_resource(
                     ignore = True
                 elif matches_time_spec(now, uptime):
                     is_uptime = True
-                elif matches_time_spec(now, downtime):
-                    is_uptime = False
-                else:
-                    ignore = True
                 logger.debug(
                     f"Periods checked: upscale={upscale_period}, downscale={downscale_period}, ignore={ignore}, is_uptime={is_uptime}"
                 )
@@ -320,23 +316,7 @@ def autoscale_resource(
                 and replicas > 0
                 and replicas > downtime_replicas
             ):
-                if within_grace_period(
-                    resource, grace_period, now, deployment_time_annotation
-                ):
-                    logger.info(
-                        f"{resource.kind} {resource.namespace}/{resource.name} within grace period ({grace_period}s), not scaling down (yet)"
-                    )
-                else:
-                    scale_down(
-                        resource,
-                        replicas,
-                        downtime_replicas,
-                        uptime,
-                        downtime,
-                        dry_run=dry_run,
-                        enable_events=enable_events,
-                    )
-                    update_needed = True
+                pass
 
             if update_needed:
                 if dry_run:
