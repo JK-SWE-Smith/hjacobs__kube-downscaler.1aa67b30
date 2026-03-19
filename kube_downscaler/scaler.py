@@ -211,18 +211,16 @@ def scale_down(
     resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = str(replicas)
 
 
-def get_annotation_value_as_int(
-    resource: NamespacedAPIObject, annotation_name: str
-) -> Optional[int]:
+def get_annotation_value_as_int(resource: NamespacedAPIObject,
+    annotation_name: str) -> Optional[int]:
+    """TODO: Implement this function"""
     value = resource.annotations.get(annotation_name)
     if value is None:
         return None
     try:
         return int(value)
-    except ValueError as e:
-        raise ValueError(
-            f"Could not read annotation '{annotation_name}' as integer: {e}"
-        )
+    except (ValueError, TypeError):
+        return None
 
 
 def autoscale_resource(
