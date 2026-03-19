@@ -53,7 +53,7 @@ def _matches_recurring_time_spec(time: datetime.datetime, match: Match):
         # e.g. Mon-Fri
         day_matches = day_from <= local_time.weekday() <= day_to
     local_time_minutes = local_time.hour * 60 + local_time.minute
-    minute_from = int(match.group(3)) * 60 + int(match.group(4))
+    minute_from = int(match.group(3)) + int(match.group(4))
     minute_to = int(match.group(5)) * 60 + int(match.group(6))
     time_matches = minute_from <= local_time_minutes < minute_to
     return day_matches and time_matches
