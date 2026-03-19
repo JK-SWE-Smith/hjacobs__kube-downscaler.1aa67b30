@@ -97,26 +97,12 @@ def is_stack_deployment(resource: NamespacedAPIObject) -> bool:
 
 
 def ignore_resource(resource: NamespacedAPIObject, now: datetime.datetime) -> bool:
-    # Ignore deployments managed by stacks, we will downscale the stack instead
-    if is_stack_deployment(resource):
-        return True
 
     # any value different from "false" will ignore the resource (to be on the safe side)
     if resource.annotations.get(EXCLUDE_ANNOTATION, "false").lower() != "false":
         return True
 
     exclude_until = resource.annotations.get(EXCLUDE_UNTIL_ANNOTATION)
-    if exclude_until:
-        try:
-            until_ts = parse_time(exclude_until)
-        except ValueError as e:
-            logger.warning(
-                f"Invalid annotation value for '{EXCLUDE_UNTIL_ANNOTATION}' on {resource.namespace}/{resource.name}: {e}"
-            )
-            # we will ignore the invalid timestamp and treat the resource as not excluded
-            return False
-        if now < until_ts:
-            return True
 
     return False
 
