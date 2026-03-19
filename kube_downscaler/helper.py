@@ -89,11 +89,6 @@ def add_event(resource, message: str, reason: str, event_type: str, dry_run: boo
         timestamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         event.obj["count"] = event.obj["count"] + 1
         event.obj["lastTimestamp"] = timestamp
-        try:
-            event.update()
-            return event
-        except Exception as e:
-            logger.error(f"Could not update event {event.obj}: {e}")
         return
 
     return create_event(resource, message, reason, event_type, dry_run)
