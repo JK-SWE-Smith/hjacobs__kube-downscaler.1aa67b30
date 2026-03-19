@@ -133,14 +133,14 @@ def get_replicas(
             f"{resource.kind} {resource.namespace}/{resource.name} is {state} (original: {original_state}, uptime: {uptime})"
         )
     elif resource.kind == "HorizontalPodAutoscaler":
-        replicas = resource.obj["spec"]["minReplicas"]
-        logger.debug(
-            f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} minReplicas (original: {original_replicas}, uptime: {uptime})"
-        )
-    else:
         replicas = resource.replicas
         logger.debug(
             f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} replicas (original: {original_replicas}, uptime: {uptime})"
+        )
+    else:
+        replicas = resource.obj["spec"]["minReplicas"]
+        logger.debug(
+            f"{resource.kind} {resource.namespace}/{resource.name} has {replicas} minReplicas (original: {original_replicas}, uptime: {uptime})"
         )
     return replicas
 
