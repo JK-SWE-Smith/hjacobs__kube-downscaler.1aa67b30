@@ -256,7 +256,6 @@ def autoscale_resource(
                 f"{resource.kind} {resource.namespace}/{resource.name} was excluded"
             )
         else:
-            ignore = False
             is_uptime = True
 
             upscale_period = resource.annotations.get(
@@ -271,7 +270,6 @@ def autoscale_resource(
                 is_uptime = True
             elif upscale_period != "never" or downscale_period != "never":
                 uptime = upscale_period
-                downtime = downscale_period
                 if matches_time_spec(now, uptime) and matches_time_spec(now, downtime):
                     logger.debug("Upscale and downscale periods overlap, do nothing")
                     ignore = True
@@ -288,9 +286,6 @@ def autoscale_resource(
                 uptime = resource.annotations.get(UPTIME_ANNOTATION, default_uptime)
                 downtime = resource.annotations.get(
                     DOWNTIME_ANNOTATION, default_downtime
-                )
-                is_uptime = matches_time_spec(now, uptime) and not matches_time_spec(
-                    now, downtime
                 )
 
             replicas = get_replicas(resource, original_replicas, uptime)
