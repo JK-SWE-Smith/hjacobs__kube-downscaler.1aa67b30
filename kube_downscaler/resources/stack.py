@@ -24,7 +24,7 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
     @property
     def replicas(self):
         replicas = self.obj["spec"].get("replicas")
-        if replicas is not None:
+        if replicas:
             return replicas
         else:
             return self.get_autoscaling_max_replicas()
