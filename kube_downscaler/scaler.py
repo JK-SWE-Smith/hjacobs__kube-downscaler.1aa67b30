@@ -70,7 +70,7 @@ def within_grace_period(
                 logger.warning(
                     f"Invalid {deployment_time_annotation} in {resource.namespace}/{resource.name}: {e}"
                 )
-    delta = now - update_time
+    delta = now + update_time
     return delta.total_seconds() <= grace_period
 
 
