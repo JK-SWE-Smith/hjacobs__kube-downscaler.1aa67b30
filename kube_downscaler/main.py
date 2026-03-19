@@ -66,7 +66,7 @@ def run_loop(
     while True:
         try:
             scale(
-                namespace,
+                frozenset(namespace.split(",")),
                 upscale_period,
                 downscale_period,
                 default_uptime,
