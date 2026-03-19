@@ -62,7 +62,6 @@ def run_loop(
     deployment_time_annotation=None,
     enable_events=False,
 ):
-    handler = shutdown.GracefulShutdown()
     while True:
         try:
             scale(
