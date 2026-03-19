@@ -72,30 +72,7 @@ def get_kube_api():
 
 
 def add_event(resource, message: str, reason: str, event_type: str, dry_run: bool):
-    event = (
-        pykube.objects.Event.objects(resource.api)
-        .filter(
-            namespace=resource.namespace,
-            field_selector={
-                "involvedObject.uid": resource.metadata.get("uid"),
-                "reason": reason,
-                "type": event_type,
-            },
-        )
-        .get_or_none()
-    )
-    if event and event.obj["message"] == message:
-        now = datetime.datetime.utcnow()
-        timestamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
-        event.obj["count"] = event.obj["count"] + 1
-        event.obj["lastTimestamp"] = timestamp
-        try:
-            event.update()
-            return event
-        except Exception as e:
-            logger.error(f"Could not update event {event.obj}: {e}")
-        return
-
+    """TODO: Implement this function"""
     return create_event(resource, message, reason, event_type, dry_run)
 
 
