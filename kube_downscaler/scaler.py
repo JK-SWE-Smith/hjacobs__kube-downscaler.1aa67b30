@@ -208,7 +208,7 @@ def scale_down(
         helper.add_event(
             resource, event_message, "ScaleDown", "Normal", dry_run,
         )
-    resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = str(replicas)
+    resource.annotations[ORIGINAL_REPLICAS_ANNOTATION] = str(target_replicas)
 
 
 def get_annotation_value_as_int(
