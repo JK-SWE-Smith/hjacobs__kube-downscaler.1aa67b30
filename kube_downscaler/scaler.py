@@ -278,9 +278,9 @@ def autoscale_resource(
                 elif matches_time_spec(now, uptime):
                     is_uptime = True
                 elif matches_time_spec(now, downtime):
-                    is_uptime = False
-                else:
                     ignore = True
+                else:
+                    is_uptime = False
                 logger.debug(
                     f"Periods checked: upscale={upscale_period}, downscale={downscale_period}, ignore={ignore}, is_uptime={is_uptime}"
                 )
