@@ -225,129 +225,87 @@ def get_annotation_value_as_int(
         )
 
 
-def autoscale_resource(
-    resource: NamespacedAPIObject,
-    upscale_period: str,
-    downscale_period: str,
-    default_uptime: str,
-    default_downtime: str,
-    forced_uptime: bool,
-    dry_run: bool,
-    now: datetime.datetime,
-    grace_period: int = 0,
-    downtime_replicas: int = 0,
-    namespace_excluded=False,
-    deployment_time_annotation: Optional[str] = None,
-    enable_events: bool = False,
-):
-    try:
-        exclude = namespace_excluded or ignore_resource(resource, now)
-        original_replicas = get_annotation_value_as_int(
-            resource, ORIGINAL_REPLICAS_ANNOTATION
+def autoscale_resource(resource: NamespacedAPIObject, upscale_period: str,
+    downscale_period: str, default_uptime: str, default_downtime: str,
+    forced_uptime: bool, dry_run: bool, now: datetime.datetime,
+    grace_period: int=0, downtime_replicas: int=0, namespace_excluded=False,
+    deployment_time_annotation: Optional[str]=None, enable_events: bool=False):
+    """Scale a resource up or down based on uptime/downtime annotations."""
+    # Check if resource should be ignored
+    if ignore_resource(resource, now):
+        logger.debug(
+            f"{resource.kind} {resource.namespace}/{resource.name} was excluded"
         )
-        downtime_replicas_from_annotation = get_annotation_value_as_int(
-            resource, DOWNTIME_REPLICAS_ANNOTATION
-        )
-        if downtime_replicas_from_annotation is not None:
-            downtime_replicas = downtime_replicas_from_annotation
+        return
 
-        if exclude and not original_replicas:
-            logger.debug(
-                f"{resource.kind} {resource.namespace}/{resource.name} was excluded"
+    # Check if within grace period
+    if within_grace_period(
+        resource, grace_period, now, deployment_time_annotation
+    ):
+        logger.debug(
+            f"{resource.kind} {resource.namespace}/{resource.name} is within grace period"
+        )
+        return
+
+    # Get uptime and downtime from resource annotations, fallback to defaults
+    uptime = resource.annotations.get(UPTIME_ANNOTATION, default_uptime)
+    downtime = resource.annotations.get(DOWNTIME_ANNOTATION, default_downtime)
+
+    # Check if we're in uptime or downtime
+    in_uptime = matches_time_spec(now, upscale_period, uptime)
+    in_downtime = matches_time_spec(now, downscale_period, downtime)
+
+    # Get original replicas (stored in annotation) or current replicas
+    original_replicas_annotation = resource.annotations.get(ORIGINAL_REPLICAS_ANNOTATION)
+    if original_replicas_annotation is not None:
+        try:
+            original_replicas = int(original_replicas_annotation)
+        except ValueError:
+            original_replicas = get_replicas(resource, None, uptime)
+    else:
+        original_replicas = get_replicas(resource, None, uptime)
+
+    # Get current replicas
+    current_replicas = get_replicas(resource, original_replicas, uptime)
+
+    # Determine target replicas for downscaling
+    target_replicas = downtime_replicas if downtime_replicas > 0 else 0
+
+    # Scale up if in uptime or forced uptime, and not already at original replicas
+    if in_uptime or forced_uptime:
+        if original_replicas is not None and current_replicas != original_replicas:
+            scale_up(
+                resource,
+                current_replicas,
+                original_replicas,
+                uptime,
+                downtime,
+                dry_run,
+                enable_events,
             )
         else:
-            ignore = False
-            is_uptime = True
-
-            upscale_period = resource.annotations.get(
-                UPSCALE_PERIOD_ANNOTATION, upscale_period
+            logger.debug(
+                f"{resource.kind} {resource.namespace}/{resource.name} is already at {current_replicas} replicas (uptime: {uptime})"
             )
-            downscale_period = resource.annotations.get(
-                DOWNSCALE_PERIOD_ANNOTATION, downscale_period
+    # Scale down if in downtime and not already at target replicas
+    elif in_downtime:
+        if current_replicas != target_replicas:
+            scale_down(
+                resource,
+                current_replicas,
+                target_replicas,
+                uptime,
+                downtime,
+                dry_run,
+                enable_events,
             )
-            if forced_uptime or (exclude and original_replicas):
-                uptime = "forced"
-                downtime = "ignored"
-                is_uptime = True
-            elif upscale_period != "never" or downscale_period != "never":
-                uptime = upscale_period
-                downtime = downscale_period
-                if matches_time_spec(now, uptime) and matches_time_spec(now, downtime):
-                    logger.debug("Upscale and downscale periods overlap, do nothing")
-                    ignore = True
-                elif matches_time_spec(now, uptime):
-                    is_uptime = True
-                elif matches_time_spec(now, downtime):
-                    is_uptime = False
-                else:
-                    ignore = True
-                logger.debug(
-                    f"Periods checked: upscale={upscale_period}, downscale={downscale_period}, ignore={ignore}, is_uptime={is_uptime}"
-                )
-            else:
-                uptime = resource.annotations.get(UPTIME_ANNOTATION, default_uptime)
-                downtime = resource.annotations.get(
-                    DOWNTIME_ANNOTATION, default_downtime
-                )
-                is_uptime = matches_time_spec(now, uptime) and not matches_time_spec(
-                    now, downtime
-                )
-
-            replicas = get_replicas(resource, original_replicas, uptime)
-            update_needed = False
-
-            if (
-                not ignore
-                and is_uptime
-                and replicas == downtime_replicas
-                and original_replicas
-                and original_replicas > 0
-            ):
-
-                scale_up(
-                    resource,
-                    replicas,
-                    original_replicas,
-                    uptime,
-                    downtime,
-                    dry_run=dry_run,
-                    enable_events=enable_events,
-                )
-                update_needed = True
-            elif (
-                not ignore
-                and not is_uptime
-                and replicas > 0
-                and replicas > downtime_replicas
-            ):
-                if within_grace_period(
-                    resource, grace_period, now, deployment_time_annotation
-                ):
-                    logger.info(
-                        f"{resource.kind} {resource.namespace}/{resource.name} within grace period ({grace_period}s), not scaling down (yet)"
-                    )
-                else:
-                    scale_down(
-                        resource,
-                        replicas,
-                        downtime_replicas,
-                        uptime,
-                        downtime,
-                        dry_run=dry_run,
-                        enable_events=enable_events,
-                    )
-                    update_needed = True
-
-            if update_needed:
-                if dry_run:
-                    logger.info(
-                        f"**DRY-RUN**: would update {resource.kind} {resource.namespace}/{resource.name}"
-                    )
-                else:
-                    resource.update()
-    except Exception as e:
-        logger.exception(
-            f"Failed to process {resource.kind} {resource.namespace}/{resource.name}: {e}"
+        else:
+            logger.debug(
+                f"{resource.kind} {resource.namespace}/{resource.name} is already at {current_replicas} replicas (downtime: {downtime})"
+            )
+    else:
+        logger.debug(
+            f"{resource.kind} {resource.namespace}/{resource.name} is not in uptime or downtime period"
         )
 
 
