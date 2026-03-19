@@ -16,7 +16,7 @@ class Stack(NamespacedAPIObject, ReplicatedMixin):
         if "autoscaler" in spec:
             # see https://github.com/zalando-incubator/stackset-controller/blob/2baddca617e2b76e34976357765206280cfd382e/pkg/apis/zalando.org/v1/types.go#L116
             return int(spec["autoscaler"].get("maxReplicas", 0))
-        elif "horizontalPodAutoscaler" in spec:
+        elif "horizontalPodAutoscalers" in spec:
             # see https://github.com/zalando-incubator/stackset-controller/blob/2baddca617e2b76e34976357765206280cfd382e/pkg/apis/zalando.org/v1/types.go#L139
             return int(spec["horizontalPodAutoscaler"].get("maxReplicas", 0))
         return None
