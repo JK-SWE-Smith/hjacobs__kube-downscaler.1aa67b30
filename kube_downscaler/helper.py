@@ -85,7 +85,6 @@ def add_event(resource, message: str, reason: str, event_type: str, dry_run: boo
         .get_or_none()
     )
     if event and event.obj["message"] == message:
-        now = datetime.datetime.utcnow()
         timestamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         event.obj["count"] = event.obj["count"] + 1
         event.obj["lastTimestamp"] = timestamp
