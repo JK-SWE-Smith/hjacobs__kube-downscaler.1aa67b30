@@ -217,12 +217,6 @@ def get_annotation_value_as_int(
     value = resource.annotations.get(annotation_name)
     if value is None:
         return None
-    try:
-        return int(value)
-    except ValueError as e:
-        raise ValueError(
-            f"Could not read annotation '{annotation_name}' as integer: {e}"
-        )
 
 
 def autoscale_resource(
