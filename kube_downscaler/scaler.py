@@ -351,100 +351,44 @@ def autoscale_resource(
         )
 
 
-def autoscale_resources(
-    api,
-    kind,
-    namespace: str,
-    exclude_namespaces: FrozenSet[Pattern],
-    exclude_names: FrozenSet[str],
-    upscale_period: str,
-    downscale_period: str,
-    default_uptime: str,
-    default_downtime: str,
-    forced_uptime: bool,
-    dry_run: bool,
-    now: datetime.datetime,
-    grace_period: int,
-    downtime_replicas: int,
-    deployment_time_annotation: Optional[str] = None,
-    enable_events: bool = False,
-):
-    resources_by_namespace = collections.defaultdict(list)
-    for resource in kind.objects(api, namespace=(namespace or pykube.all)):
+def autoscale_resources(api, kind, namespace: str, exclude_namespaces:
+    FrozenSet[Pattern], exclude_names: FrozenSet[str], upscale_period: str,
+    downscale_period: str, default_uptime: str, default_downtime: str,
+    forced_uptime: bool, dry_run: bool, now: datetime.datetime,
+    grace_period: int, downtime_replicas: int, deployment_time_annotation:
+    Optional[str]=None, enable_events: bool=False):
+    # Get all resources of the given kind in the namespace
+    resources = kind.objects(api).filter(namespace=(namespace or pykube.all))
+    
+    for resource in resources:
+        # Check if namespace is excluded
+        namespace_excluded = False
+        if exclude_namespaces:
+            for pattern in exclude_namespaces:
+                if pattern.match(resource.namespace):
+                    namespace_excluded = True
+                    break
+        
+        # Check if resource name is excluded
         if resource.name in exclude_names:
-            logger.debug(
-                f"{resource.kind} {resource.namespace}/{resource.name} was excluded (name matches exclusion list)"
-            )
             continue
-        resources_by_namespace[resource.namespace].append(resource)
-
-    for current_namespace, resources in sorted(resources_by_namespace.items()):
-
-        if any(
-            [pattern.fullmatch(current_namespace) for pattern in exclude_namespaces]
-        ):
-            logger.debug(
-                f"Namespace {current_namespace} was excluded (exclusion list regex matches)"
-            )
-            continue
-
-        logger.debug(
-            f"Processing {len(resources)} {kind.endpoint} in namespace {current_namespace}.."
+        
+        # Call autoscale_resource for each resource
+        autoscale_resource(
+            resource,
+            upscale_period,
+            downscale_period,
+            default_uptime,
+            default_downtime,
+            forced_uptime,
+            dry_run,
+            now,
+            grace_period,
+            downtime_replicas,
+            namespace_excluded=namespace_excluded,
+            deployment_time_annotation=deployment_time_annotation,
+            enable_events=enable_events,
         )
-
-        # Override defaults with (optional) annotations from Namespace
-        namespace_obj = Namespace.objects(api).get_by_name(current_namespace)
-
-        excluded = ignore_resource(namespace_obj, now)
-
-        default_uptime_for_namespace = namespace_obj.annotations.get(
-            UPTIME_ANNOTATION, default_uptime
-        )
-        default_downtime_for_namespace = namespace_obj.annotations.get(
-            DOWNTIME_ANNOTATION, default_downtime
-        )
-        default_downtime_replicas_for_namespace = get_annotation_value_as_int(
-            namespace_obj, DOWNTIME_REPLICAS_ANNOTATION
-        )
-        if default_downtime_replicas_for_namespace is None:
-            default_downtime_replicas_for_namespace = downtime_replicas
-
-        upscale_period_for_namespace = namespace_obj.annotations.get(
-            UPSCALE_PERIOD_ANNOTATION, upscale_period
-        )
-        downscale_period_for_namespace = namespace_obj.annotations.get(
-            DOWNSCALE_PERIOD_ANNOTATION, downscale_period
-        )
-        forced_uptime_value_for_namespace = str(
-            namespace_obj.annotations.get(FORCE_UPTIME_ANNOTATION, forced_uptime)
-        )
-        if forced_uptime_value_for_namespace.lower() == "true":
-            forced_uptime_for_namespace = True
-        elif forced_uptime_value_for_namespace.lower() == "false":
-            forced_uptime_for_namespace = False
-        elif forced_uptime_value_for_namespace:
-            forced_uptime_for_namespace = matches_time_spec(
-                now, forced_uptime_value_for_namespace
-            )
-        else:
-            forced_uptime_for_namespace = False
-
-        for resource in resources:
-            autoscale_resource(
-                resource,
-                upscale_period_for_namespace,
-                downscale_period_for_namespace,
-                default_uptime_for_namespace,
-                default_downtime_for_namespace,
-                forced_uptime_for_namespace,
-                dry_run,
-                now,
-                grace_period,
-                default_downtime_replicas_for_namespace,
-                namespace_excluded=excluded,
-                deployment_time_annotation=deployment_time_annotation,
-                enable_events=enable_events,
-            )
 
 
 def scale(
